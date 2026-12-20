@@ -1,6 +1,6 @@
 module Factorio
 using JSON, DataFrames
-using Graphs, MetaGraphsNext, GraphPlot
+using Graphs, MetaGraphsNext
 import Downloads
 
 DATA_DIR = joinpath(@__DIR__, "..", "data")
@@ -20,7 +20,6 @@ end
 
 include("DataModel/recipes.jl")
 include("DataModel/DataModel.jl")
-include("io/load.jl")
 include("io/load2.jl")
 
 function __init__()
@@ -37,20 +36,14 @@ export  DefaultFactorioDataBase,
         recipe_distance, similarity_graph
 
 # Datamodel miscellaneous (for tests)
-export  uid,
-        mask,
+export  mask,
         combine,
         model,
         index
-
 
 # Export Recipe graph logic
 export  RecipeGraph,
     ingredients,
     download_icons
-
-
-# plot 
-export rplot
 
 end

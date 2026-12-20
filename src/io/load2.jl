@@ -34,7 +34,7 @@ function load2_items()::DataFrame
         push!(df, (
             uid,
             desc["name"],
-            -1,                              # tier — computed later by factorio_init
+            -1,                              # tier — computed later by factorio2_init
             type,
             Float64(desc["fuel_value"]),
             Int64(dget(desc, "stack_size", 50)),

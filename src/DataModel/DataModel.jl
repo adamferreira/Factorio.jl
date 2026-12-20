@@ -57,7 +57,6 @@ struct Recipe <: AbstractDataModel
     products_probabilities::Vector{Float64}
     made_in::Vector{String}
 end
-@inline sourcefile(::Type{Recipe}) = "recipe.json"
 
 """
     An Item is an element that can be inside and inventory, be crafted, or be unlocked.
@@ -72,7 +71,6 @@ struct Item <: AbstractDataModel
     fuel_value::Float64
     stack_size::Int64
 end
-@inline sourcefile(::Type{Item}) = "item.json"
 """
     An AssemblingMachine is an element that can craft Items/Resources from Items/Resources
 """
@@ -91,7 +89,6 @@ struct AssemblingMachine <: AbstractDataModel
     # Planets where this machine can be built; empty = available everywhere
     crafted_on::Vector{String}
 end
-@inline sourcefile(::Type{AssemblingMachine}) = "assembling-machine.json"
 
 
 """
@@ -104,7 +101,6 @@ struct Fluid <: AbstractDataModel
     fuel_value::Float64
     emissions_multiplier::Float64
 end
-@inline sourcefile(::Type{Fluid}) = "fluid.json"
 
 """
     A Module can be inserted inside a AssemblingMachine to apply some bonuses to it
@@ -117,7 +113,6 @@ struct Module <: AbstractDataModel
     productivity::Float64
     pollution::Float64
 end
-@inline sourcefile(::Type{Module}) = "item.json"
 
 
 """
@@ -149,7 +144,6 @@ struct Planet <: AbstractDataModel
     # Robot energy consumption multiplier (percent; Aquilo = 500)
     robot_energy_usage::Float64
 end
-@inline sourcefile(::Type{Planet}) = "planets.json"
 
 """
     A Technology (research) unlocks recipes and items when completed.
@@ -166,7 +160,6 @@ struct Technology <: AbstractDataModel
     prerequisites::Vector{String}
     effects::Vector{String}
 end
-@inline sourcefile(::Type{Technology}) = "technologies.json"
 
 datamodels() = (:Item, :Recipe, :Fluid, :AssemblingMachine, :Module, :Technology, :Planet)
 
@@ -185,11 +178,6 @@ mutable struct DefaultFactorioDataBase <: FactorioDataBase
     distmtx::Matrix{Float64}
 
 end
-
-"""
-    Default lambdas for loading columns from the the json files
-"""
-parsecol_fct(m::Type{<:AbstractDataModel})::Dict{Any,Any} = Dict([cname => desc -> desc[String(cname)] for cname in fieldnames(m)])
 
 """
     Get the dataframe representing elements of datamodel `T`
@@ -214,13 +202,6 @@ end
 function get(x::AbstractString, ::Type{T}, db=default_database())::DataFrameRow where {T<:AbstractDataModel}
     # We assure only one element with name `x` exists for datamodel type `T`
     return filter(row -> row.name == x, data(T, db); view=true)[1,:]
-end
-
-
-function _code_ingredients(x, db=default_database())
-    vcode = MetaGraphsNext.code_for(db.recgraph, get(x, Recipe, db).uid)
-    #return MetaGraphsNext.inneighbors(db.recgraph, vcode) #.|> MetaGraphsNext.label_for(db.recgraph)
-    return MetaGraphsNext.inneighbors(db.recgraph, vcode)
 end
 
 
